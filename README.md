@@ -217,6 +217,10 @@ Source: [Ren'Py Documentation](https://www.renpy.org/doc/html/audio.html)
 [RPG Maker Forums](https://forums.rpgmakerweb.com/index.php?threads/v1-3-tool-ez-batch-game-audio-converter-for-windows.163150/)
 [Download mirror: ascensiongamedev.com](https://www.ascensiongamedev.com/files/file/183-ez-game-audio-conversion/)
 
+## Support development
+
+EZ Game Audio Conversion is developed in the open. If it saves you time, you can support ongoing work through [GitHub Sponsors](https://github.com/sponsors/SpaceFoon).
+
 ## License
 
 [Licence](/LICENSE)
