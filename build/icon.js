@@ -35,7 +35,7 @@ load().then((ResEdit) => {
         ProductName: "EZ Game Audio Converter",
         FileDescription: "Simple Audio Conversion Tool.",
         CompanyName: "Fooney",
-        LegalCopyright: `CC BY-NC-SA 4.0`,
+        LegalCopyright: `Copyright (c) 2026 SpaceFoon, MIT License`,
       }
     );
     vi.removeStringValue({ lang: 1033, codepage: 1200 }, "OriginalFilename");

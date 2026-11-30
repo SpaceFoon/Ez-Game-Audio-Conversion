@@ -223,10 +223,10 @@ EZ Game Audio Conversion is developed in the open. If it saves you time, you can
 
 ## License
 
-[Licence](/LICENSE)
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 SpaceFoon.
 
+The MIT license covers this project's own code. FFmpeg and FFprobe (downloaded at install time and included in release archives), npm dependencies, and the third-party icon listed below stay under their own licenses.
 
-If you would like to use this software for commercial purposes, please contact me on [Itch.io](https://spacefoon.itch.io/ez-game-audio-format-conversion) 
 ### Attribution
 
 - [Icon Source](https://icon-icons.com/icon/audio-x-generic/36263)
