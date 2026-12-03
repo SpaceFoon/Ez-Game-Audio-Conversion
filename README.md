@@ -56,7 +56,7 @@ Yes. EZ Game Audio Conversion is built for unattended batch jobs:
 
 ### What happens if a file fails?
 
-Nothing fails silently. Every file's outcome is written to `logs.csv`, and any failure is logged to `error.csv` with the underlying FFmpeg error. Slightly corrupt input files are detected and reported rather than skipped.
+Nothing fails silently. Every file's outcome is written to `logs.csv`, and any failure is logged to `error.csv` with an error message (which may be an FFmpeg error, a missing-binary error, or another pre-conversion validation failure). Slightly corrupt input files are detected and reported rather than skipped.
 
 ### Does it change my metadata?
 

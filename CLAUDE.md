@@ -104,7 +104,7 @@ Each function passes a `Settings` object through the chain, modifying it with re
 
 The conversion process (`src/converterManager.ts`) uses Node.js worker threads:
 
-- Pool size = CPU core count (auto-detected)
+- Pool size = `Math.min(cpuCount, queue.length)` (never starts more workers than jobs)
 - Workers pull jobs from a shared queue using `.pop()`
 - Each worker spawns ffmpeg processes for individual conversions
 - Parent thread collects results and aggregates success/failure counts

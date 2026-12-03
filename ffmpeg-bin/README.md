@@ -60,7 +60,13 @@ the bundled binaries yourself.
 3. Place them in `ffmpeg-bin/windows/`
 
 ### Linux
+**x64 (amd64):**
 1. Download: https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz
+2. Extract `ffmpeg` and `ffprobe`
+3. Place them in `ffmpeg-bin/linux/`
+
+**arm64:** `npm run install:ffmpeg` selects the arm64 archive automatically. For a manual fallback:
+1. Download: https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-arm64-static.tar.xz
 2. Extract `ffmpeg` and `ffprobe`
 3. Place them in `ffmpeg-bin/linux/`
 

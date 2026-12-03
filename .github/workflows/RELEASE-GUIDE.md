@@ -62,7 +62,7 @@ Each platform creates a separate release archive:
 - `ffmpeg.exe` - Audio conversion binary
 - `ffprobe.exe` - Metadata extraction binary
 - `README.html` - Documentation (HTML)
-- `README.pdf` - Documentation (PDF)
+- `README.pdf` - Documentation (PDF, if `wkhtmltopdf` is available on the runner)
 - `LICENSE` - License file
 - `add_context_menu.bat` - Windows context menu integration
 - `remove_context_menu.bat` - Uninstall context menu
@@ -74,7 +74,7 @@ Note: For Windows builds, the packaged `.exe` icon + version metadata is applied
 - `ffmpeg` - Audio conversion binary
 - `ffprobe` - Metadata extraction binary
 - `README.html` - Documentation (HTML)
-- `README.pdf` - Documentation (PDF)
+- `README.pdf` - Documentation (PDF, if `wkhtmltopdf` is available on the runner)
 - `LICENSE` - License file
 
 ### macOS (`EZ-Game-Audio-macOS.zip`)
@@ -82,7 +82,7 @@ Note: For Windows builds, the packaged `.exe` icon + version metadata is applied
 - `ffmpeg` - Audio conversion binary
 - `ffprobe` - Metadata extraction binary
 - `README.html` - Documentation (HTML)
-- `README.pdf` - Documentation (PDF)
+- `README.pdf` - Documentation (PDF, if `wkhtmltopdf` is available on the runner)
 - `LICENSE` - License file
 
 ## Versioning
