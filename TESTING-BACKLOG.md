@@ -20,7 +20,7 @@ All run end to end with the bundled ffmpeg on Linux (Node 26):
 - Packaged SEA build: folder argument, single-file argument, missing ffmpeg and missing worker file all report clear errors.
 - Decoded audio stays sample-aligned for Vorbis, Opus, MP3 and AAC sources. ffmpeg itself changes the length slightly (AAC +956 trailing samples, Vorbis −128); that is upstream behaviour, not this app.
 
-## Resolved (see also [`KNOWN_TEST_FINDINGS.md`](KNOWN_TEST_FINDINGS.md))
+## Resolved (see also [`KNOWN_TEST_FINDINGS.md`](src/__tests__/KNOWN_TEST_FINDINGS.md))
 
 | ID | Finding | Resolution |
 |----|---------|------------|

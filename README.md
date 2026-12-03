@@ -294,5 +294,5 @@ To run tests:
 - `npm run test:coverage` - Run tests with coverage report
 - `npm run smoke` - Build/package and run the smoke test
 
-CI downloads ffmpeg and runs the full suite. Coverage artifacts (`coverage/`, including `coverage-summary.json`) are uploaded on every run.
+CI downloads ffmpeg and runs the full suite. The `lint-build-unit` job uploads `coverage/lcov.info` and `coverage/coverage-summary.json` as an artifact on every run; the release and portfolio workflows do not upload coverage.
 Release steps are documented in [.github/workflows/RELEASE-GUIDE.md](.github/workflows/RELEASE-GUIDE.md).
