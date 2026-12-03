@@ -63,7 +63,13 @@ jobs:
           mkdir -p portfolio-media
           node scripts/portfolio-media/capture.mjs portfolio-media 2>&1 | tee portfolio-media/capture.log
 
+      # latest/ is published to the public portfolio without review, so only a
+      # push or manual run on the default branch may write it. Other runs stop
+      # after the capture.
       - name: Publish portfolio media to this PC
+        if: >-
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         shell: bash
         run: |
           set -euo pipefail
