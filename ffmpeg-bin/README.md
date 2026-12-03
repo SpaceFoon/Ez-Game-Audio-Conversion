@@ -93,4 +93,4 @@ packaged releases: it links against Homebrew libraries and will fail with
 3. Build on macOS → Creates macOS release with macOS ffmpeg
 
 ### Option 2: GitHub Actions (Recommended)
-Use the CI workflow to build on all platforms automatically.
+Use the release workflow (`.github/workflows/release.yml`) to build on all platforms automatically.

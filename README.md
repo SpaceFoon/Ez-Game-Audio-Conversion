@@ -118,7 +118,7 @@ To change codec or bitrate defaults, look in `src/converterWorker.ts`.
 
 - M4A files are compressed using the 'AAC' lossy codec. For lossless quality, use WAV or FLAC formats.
 - WAV and AIFF uses the pcm_s16le codec, while OGG uses the older and more compatible Vorbis codec by default.
-- Lossy formats utilize Variable Bit Rate (VBR) for increased compression.
+- MP3 and OGG use Variable Bit Rate (VBR). M4A uses a fixed 256 kbps bitrate (`-b:a 256k` in `src/converterWorker.ts`).
 - Loop tags handling in this app:
   - **Read**: Can read loop points from any format (WAV, MP3, OGG, FLAC, AIFF, M4A)
   - **Write**: Writes loop points to OGG, FLAC, MP3 and AIFF; with `force`, also to WAV and M4A
