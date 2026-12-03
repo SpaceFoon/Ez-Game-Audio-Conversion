@@ -34,7 +34,7 @@ The binaries are placed in the matching platform folder:
 - Windows: `ffmpeg-bin/windows/`
 - Linux: `ffmpeg-bin/linux/`
 - macOS Intel: `ffmpeg-bin/macos/` (evermeet.cx)
-- macOS Apple Silicon: `ffmpeg-bin/macos/` (via Homebrew — evermeet.cx is Intel-only)
+- macOS Apple Silicon: `ffmpeg-bin/macos/` (static arm64 build from martin-riedl.de — evermeet.cx is Intel-only)
 
 If the expected binaries already exist, the installer leaves them alone. To
 force a fresh download, run:
@@ -65,26 +65,17 @@ the bundled binaries yourself.
 3. Place them in `ffmpeg-bin/linux/`
 
 ### macOS
-**Apple Silicon (arm64):** Homebrew is required (evermeet.cx is Intel-only):
-```bash
-brew install ffmpeg
-cp "$(brew --prefix)/bin/ffmpeg" ffmpeg-bin/macos/
-cp "$(brew --prefix)/bin/ffprobe" ffmpeg-bin/macos/
-chmod +x ffmpeg-bin/macos/ffmpeg ffmpeg-bin/macos/ffprobe
-```
-`npm run install:ffmpeg` does this automatically on arm64 Macs.
+**Apple Silicon (arm64):** `npm run install:ffmpeg` downloads static arm64 builds from
+[ffmpeg.martin-riedl.de](https://ffmpeg.martin-riedl.de/) automatically. For a manual
+fallback, download the zip archives directly from that site, extract `ffmpeg` and
+`ffprobe`, and place them in `ffmpeg-bin/macos/`. Do not use Homebrew's ffmpeg for
+packaged releases: it links against Homebrew libraries and will fail with
+"Library not loaded" on machines that do not have Homebrew ffmpeg installed.
 
 **Intel (x64):**
 1. Download: https://evermeet.cx/ffmpeg/getrelease/ffmpeg/zip
 2. Download: https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip
 3. Extract and place in `ffmpeg-bin/macos/`
-
-**OR** use Homebrew on either architecture:
-```bash
-brew install ffmpeg
-cp "$(brew --prefix)/bin/ffmpeg" ffmpeg-bin/macos/
-cp "$(brew --prefix)/bin/ffprobe" ffmpeg-bin/macos/
-```
 
 ## Notes
 

@@ -51,14 +51,14 @@ The project uses GitHub Actions to automatically build release packages for Wind
 3. Select the branch
 4. Click **Run workflow**
 
-This will build all platforms but won't create a GitHub Release (only tags do that).
+This will build all platforms. It won't create a GitHub Release unless you set the `create_release` input to `yes` (which creates a draft release).
 
 ## What Gets Built
 
 Each platform creates a separate release archive:
 
 ### Windows (`EZ-Game-Audio-Windows.zip` + `.7z`)
-- `ez-game-audio.exe` - Single executable application
+- `EZ-Game-Audio.exe` - Single executable application
 - `ffmpeg.exe` - Audio conversion binary
 - `ffprobe.exe` - Metadata extraction binary
 - `README.html` - Documentation (HTML)
@@ -70,7 +70,7 @@ Each platform creates a separate release archive:
 Note: For Windows builds, the packaged `.exe` icon + version metadata is applied automatically during `npm run package`. To disable this (rare), set `POST_SEA_SKIP_ICON=1`.
 
 ### Linux (`EZ-Game-Audio-Linux.zip`)
-- `ez-game-audio` - Single executable application
+- `EZ-Game-Audio` - Single executable application
 - `ffmpeg` - Audio conversion binary
 - `ffprobe` - Metadata extraction binary
 - `README.html` - Documentation (HTML)
@@ -78,7 +78,7 @@ Note: For Windows builds, the packaged `.exe` icon + version metadata is applied
 - `LICENSE` - License file
 
 ### macOS (`EZ-Game-Audio-macOS.zip`)
-- `ez-game-audio` - Single executable application
+- `EZ-Game-Audio` - Single executable application
 - `ffmpeg` - Audio conversion binary
 - `ffprobe` - Metadata extraction binary
 - `README.html` - Documentation (HTML)
@@ -131,8 +131,8 @@ npm ci
 npm run package
 
 # Test the executable
-./release/ez-game-audio.exe  # Windows
-./release/ez-game-audio      # Linux/macOS
+./release/EZ-Game-Audio.exe  # Windows
+./release/EZ-Game-Audio      # Linux/macOS
 ```
 
 ## Manual Release (Fallback)
