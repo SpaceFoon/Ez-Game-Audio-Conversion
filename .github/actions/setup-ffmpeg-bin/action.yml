@@ -14,7 +14,8 @@ runs:
   steps:
     - name: Download ffmpeg (Windows)
       if: inputs.platform == 'windows'
-      shell: pwsh
+      # Windows PowerShell, not pwsh: the self-hosted Windows runner has no PowerShell 7.
+      shell: powershell
       run: |
         $urls = @(
           'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip',
@@ -26,7 +27,8 @@ runs:
         foreach ($url in $urls) {
           Write-Host "Trying $url"
           try {
-            Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip -MaximumRetryCount 3 -RetryIntervalSec 10
+            curl.exe -fsSL --retry 3 --retry-delay 10 --retry-all-errors -o ffmpeg.zip $url
+            if ($LASTEXITCODE -ne 0) { throw "curl exit code $LASTEXITCODE" }
             Expand-Archive -Path ffmpeg.zip -DestinationPath temp -Force
             Copy-Item "temp/ffmpeg-*/bin/ffmpeg.exe" -Destination "ffmpeg-bin/windows/" -ErrorAction Stop
             Copy-Item "temp/ffmpeg-*/bin/ffprobe.exe" -Destination "ffmpeg-bin/windows/" -ErrorAction Stop
@@ -39,7 +41,8 @@ runs:
           if ($ok) { break }
         }
         if (-not $ok) { Write-Host '::error::Could not download ffmpeg for Windows from any mirror'; exit 1 }
-        & ffmpeg-bin/windows/ffmpeg.exe -version | Select-Object -First 1
+        $version = & ffmpeg-bin/windows/ffmpeg.exe -version
+        $version[0]
 
     - name: Download ffmpeg (Linux)
       if: inputs.platform == 'linux'

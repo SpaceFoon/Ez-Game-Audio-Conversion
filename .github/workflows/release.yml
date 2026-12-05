@@ -17,7 +17,8 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.platform }}
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON('["self-hosted","Linux"]') || matrix.os }}
+    # Windows and Linux builds run on the local self-hosted runners; macOS stays on GitHub-hosted.
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON('["self-hosted","Linux"]') || matrix.os == 'windows-latest' && fromJSON('["self-hosted","Windows"]') || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +69,7 @@ jobs:
       # Rename archives with platform name
       - name: Rename archives (Windows)
         if: matrix.platform == 'windows'
-        shell: pwsh
+        shell: powershell
         run: |
           if (Test-Path "release/EZ-Game-Audio-Conversion.zip") {
             Rename-Item "release/EZ-Game-Audio-Conversion.zip" "${{ matrix.artifact-name }}.zip"
