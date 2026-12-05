@@ -17,8 +17,7 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.platform }}
-    # Windows and Linux builds run on the local self-hosted runners; macOS stays on GitHub-hosted.
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON('["self-hosted","Linux"]') || matrix.os == 'windows-latest' && fromJSON('["self-hosted","Windows"]') || matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +42,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -116,7 +115,7 @@ jobs:
   release:
     name: Create GitHub Release
     needs: build
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-latest
     permissions:
       contents: write # create the draft GitHub Release and upload assets
     if: startsWith(github.ref, 'refs/tags/') || github.event.inputs.create_release == 'yes'

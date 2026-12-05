@@ -1,8 +1,7 @@
 # Renders the portfolio screenshot (ez-game-audio-readme.png) of the real
-# terminal UI converting a small fictional game-audio library, and copies it to
-# this PC's disk at $HOME/portfolio-media/<repo>/latest/ (no GitHub artifact).
-# A puller on the portfolio machine imports it from there, so the screen must
-# never show private data.
+# terminal UI converting a small fictional game-audio library, and uploads it
+# as the `portfolio-media` artifact. The portfolio publishes it without review,
+# so the screen must never show private data.
 # Local equivalent: npm run portfolio:media  (see scripts/portfolio-media/README.md)
 name: Portfolio media
 
@@ -33,11 +32,7 @@ concurrency: portfolio-media
 
 jobs:
   capture:
-    # Never run pull requests from forks on the self-hosted runner: they would
-    # execute their own code there and produce the published artifact.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    # This PC's runner (label "pc"). Fork PRs are excluded above.
-    runs-on: [self-hosted, Linux, pc]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -63,48 +58,27 @@ jobs:
           mkdir -p portfolio-media
           node scripts/portfolio-media/capture.mjs portfolio-media 2>&1 | tee portfolio-media/capture.log
 
-      # latest/ is published to the public portfolio without review, so only a
-      # push or manual run on the default branch may write it. Other runs stop
+      # The artifact is published to the public portfolio without review, so only
+      # a push or manual run on the default branch may upload it. Other runs stop
       # after the capture.
-      - name: Publish portfolio media to this PC
+      - name: Upload portfolio media
         if: >-
           (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
           github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        shell: bash
-        run: |
-          set -euo pipefail
-          src="portfolio-media/ez-game-audio-readme.png"
-          test -s "$src"
-          repo="${GITHUB_REPOSITORY#*/}"
-          dest="$HOME/portfolio-media/$repo"
-          mkdir -p "$dest"
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-media
+          path: portfolio-media/ez-game-audio-readme.png
+          if-no-files-found: error
+          retention-days: 90
 
-          # Build the complete folder under a temp name first, so a reader never
-          # sees a half-written copy.
-          tmp="$(mktemp -d "$dest/.latest-tmp.XXXXXX")"
-          chmod 755 "$tmp"
-          cp "$src" "$tmp/"
-
-          # Rename it into place. A directory cannot be renamed over a non-empty
-          # one, so move the old latest aside first and put it back if the swap fails.
-          old="$dest/.latest-old.$$"
-          if [ -e "$dest/latest" ]; then mv "$dest/latest" "$old"; fi
-          if ! mv "$tmp" "$dest/latest"; then
-            if [ -e "$old" ]; then mv "$old" "$dest/latest"; fi
-            exit 1
-          fi
-          rm -rf "$old"
-          echo "Published to $dest/latest"
-
-      - name: Copy logs to this PC on failure
+      - name: Upload logs on failure
         if: failure()
-        shell: bash
-        run: |
-          repo="${GITHUB_REPOSITORY#*/}"
-          logs="$HOME/portfolio-media/$repo/logs"
-          mkdir -p "$logs"
-          prefix="run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
-          for f in portfolio-media/capture.log portfolio-media/transcript.txt; do
-            if [ -f "$f" ]; then cp "$f" "$logs/$prefix-$(basename "$f")"; fi
-          done
-          echo "Logs for $prefix are in $logs"
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-media-logs
+          path: |
+            portfolio-media/capture.log
+            portfolio-media/transcript.txt
+          if-no-files-found: ignore
+          retention-days: 14

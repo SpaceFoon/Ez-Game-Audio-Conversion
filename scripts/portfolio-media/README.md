@@ -2,10 +2,10 @@
 
 Renders `ez-game-audio-readme.png` (1361×651) for the portfolio: the real
 terminal UI finishing a conversion run of a small fictional game-audio library.
-CI runs it in `.github/workflows/portfolio-media.yml` on the `pc` runner. Only a
-default-branch push or a manual `workflow_dispatch` run publishes the file to
-`~/portfolio-media/<repo>/latest/` (which the portfolio imports without review);
-PR builds render the image but do not publish it.
+CI runs it in `.github/workflows/portfolio-media.yml` on a GitHub-hosted runner.
+Only a default-branch push or a manual `workflow_dispatch` run uploads the file
+as the `portfolio-media` artifact (which the portfolio publishes without review);
+PR builds render the image but do not upload it.
 
 ## Run it locally (Linux)
 

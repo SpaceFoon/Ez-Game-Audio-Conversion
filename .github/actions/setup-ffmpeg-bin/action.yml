@@ -14,7 +14,6 @@ runs:
   steps:
     - name: Download ffmpeg (Windows)
       if: inputs.platform == 'windows'
-      # Windows PowerShell, not pwsh: the self-hosted Windows runner has no PowerShell 7.
       shell: powershell
       run: |
         $urls = @(
