@@ -54,7 +54,7 @@ All run end to end with the bundled ffmpeg on Linux (Node 26):
 | B33 | Mixed-case loop tags deleted; bad values silent | Loop tags matched ignoring case/separators; invalid values logged as warnings |
 | B34 | Pager hid file names | Long lines are cut at the start, keeping the file name |
 | B35 | Release `.sha256` files named the pre-rename archive | Workflow rewrites the name after renaming and checks it (`sha256sum -c`). **Takes effect on the next release run** |
-| B36 | Portfolio workflow ran fork PRs on the self-hosted runner | Fork PRs are skipped. **Takes effect once merged** |
+| B36 | Portfolio workflow ran fork PRs on the self-hosted runner | Every job runs on GitHub-hosted runners. Fork PRs are not skipped: they run the capture, but only a push or manual run on `main` uploads the `portfolio-media` artifact |
 | B37 | Escaped/dragged paths and `~` rejected | Shell escapes undone on macOS/Linux; `~` expanded |
 | B38 | CI lint step rewrote files instead of checking | `eslint .` + `prettier --check .` |
 | B39 | `npm.cmd` spawned without a shell on Windows | npm run through `node $npm_execpath`. **Not run on Windows yet** |
