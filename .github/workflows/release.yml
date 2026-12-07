@@ -22,11 +22,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          # The win-build VM is normally off: start it before tagging.
+          - os: [self-hosted, Windows, win-build]
             platform: windows
             artifact-name: EZ-Game-Audio-Windows
 
-          - os: ubuntu-latest
+          - os: [self-hosted, Linux, ez-ci]
             platform: linux
             artifact-name: EZ-Game-Audio-Linux
 
@@ -42,7 +43,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
 
       - name: Install dependencies
         run: npm ci
@@ -115,12 +116,16 @@ jobs:
   release:
     name: Create GitHub Release
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, ez-ci]
     permissions:
       contents: write # create the draft GitHub Release and upload assets
     if: startsWith(github.ref, 'refs/tags/') || github.event.inputs.create_release == 'yes'
 
     steps:
+      # No checkout here, so a self-hosted runner keeps the last run's files.
+      - name: Clear old artifacts
+        run: rm -rf artifacts
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:

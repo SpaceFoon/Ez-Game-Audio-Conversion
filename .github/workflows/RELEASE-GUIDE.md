@@ -6,6 +6,8 @@ This guide explains how to create a new release for EZ Game Audio Conversion.
 
 The project uses GitHub Actions to automatically build release packages for Windows, Linux, and macOS.
 
+Windows and Linux build on self-hosted runners (see `CLAUDE.md`). Start the Windows VM (`fleet-vm start win-build`) before pushing a tag and stop it afterwards. It has no 7-Zip, so the Windows `.7z` archive is skipped until 7-Zip is installed there.
+
 ## Creating a Release
 
 ### Method 1: Git Tag (Recommended)
