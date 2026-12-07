@@ -5,14 +5,21 @@ on:
     branches: [dev, main]
   pull_request:
     branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: 'Also run Windows E2E (start the win-build VM first)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   lint-build-unit:
-    # GitHub-hosted only. This repo is public, so no job may use a self-hosted runner.
-    runs-on: ubuntu-latest
+    # Never run a fork's code on our own machines.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Linux, ez-ci]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,7 +28,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
 
       - name: Install dependencies
         run: npm ci
@@ -61,19 +68,23 @@ jobs:
 
   e2e-real-ffmpeg:
     name: E2E (${{ matrix.platform }})
-    runs-on: ${{ matrix.os }}
+    # Linux and Windows run on our own machines, so a fork PR only gets macOS.
+    # The Windows runner is a VM that is normally off: its leg is added only when
+    # the repository variable WINDOWS_CI is "true" or a manual run asks for it.
+    # Without that, the job would queue for a day and then fail.
+    runs-on: >-
+      ${{ fromJSON(
+        matrix.platform == 'linux' && '["self-hosted", "Linux", "ez-ci"]' ||
+        matrix.platform == 'windows' && '["self-hosted", "Windows", "win-build"]' ||
+        '["macos-latest"]') }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            platform: windows
-
-          - os: ubuntu-latest
-            platform: linux
-
-          - os: macos-latest
-            platform: macos
+        platform: >-
+          ${{ fromJSON(
+            github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && '["macos"]' ||
+            (vars.WINDOWS_CI == 'true' || inputs.windows) && '["linux", "macos", "windows"]' ||
+            '["linux", "macos"]') }}
 
     steps:
       - name: Checkout
@@ -83,7 +94,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
 
       - name: Install dependencies
         run: npm ci

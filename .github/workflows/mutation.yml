@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   mutation:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, ez-ci]
     timeout-minutes: 120
     steps:
       - name: Checkout
@@ -20,7 +20,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
 
       - name: Install dependencies
         run: npm ci

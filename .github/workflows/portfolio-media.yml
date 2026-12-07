@@ -32,7 +32,9 @@ concurrency: portfolio-media
 
 jobs:
   capture:
-    runs-on: ubuntu-latest
+    # Never run a fork's code on our own machines.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Linux, ez-ci]
     timeout-minutes: 20
     steps:
       - name: Checkout
