@@ -10,7 +10,7 @@ Living roadmap from the starting ~57% pure-logic mutation score to fortress-grad
 
 **Stryker configs:**
 
-- [stryker.conf.pure.json](../../stryker.conf.pure.json) — default local/CI mutation target (focused ranges in `createConversionList.ts`, `metadataService.ts`)
+- [stryker.conf.pure.json](../../stryker.conf.pure.json) — default local/CI mutation target (all of `metadataService.ts`, plus path helper line ranges in `createConversionList.ts`; move the ranges when those functions move)
 - [stryker.conf.json](../../stryker.conf.json) — full 4-file config (not recommended locally; see [Excluded modules](#what-we-deliberately-do-not-mutate))
 
 ---

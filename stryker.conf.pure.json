@@ -11,10 +11,9 @@
     "break": 80
   },
   "mutate": [
-    "src/createConversionList.ts:28-65",
-    "src/createConversionList.ts:120-142",
-    "src/metadataService.ts:128-316",
-    "src/metadataService.ts:372-576"
+    "src/createConversionList.ts:31-67",
+    "src/createConversionList.ts:181-209",
+    "src/metadataService.ts"
   ],
   "jest": {
     "enableFindRelatedTests": true,
