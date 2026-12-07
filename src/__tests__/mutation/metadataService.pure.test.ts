@@ -446,4 +446,92 @@ describe('metadataService pure logic (mutation hardening)', () => {
       expect(channelsArgs).toEqual(['-ac', '6']);
     });
   });
+
+  describe('tag cleanup rules', () => {
+    const args = (tags: Record<string, string>, outputFormat?: string) =>
+      formatMetaDataArgs(
+        asMeta({ streams: [{ channels: 2, tags }] }),
+        'in.wav',
+        outputFormat
+      ).metaDataArgs;
+
+    const loggedMessages = () =>
+      addToLogMock.mock.calls.map((call) => (call[0] as { data: string }).data);
+
+    it.each(['tracknumber', 'discnumber'])(
+      'keeps a %s total with no number out of the output',
+      (alias) => {
+        const totalAlias = alias === 'tracknumber' ? 'tracktotal' : 'disctotal';
+        expect(args({ [totalAlias]: '12' }, 'mp3')).toEqual([]);
+      }
+    );
+
+    it('drops a Vorbis track total that is blank', () => {
+      expect(args({ tracktotal: '   ' }, 'ogg')).toEqual([]);
+    });
+
+    it('drops canonical and custom tags that are only whitespace', () => {
+      expect(args({ title: '   ', CUSTOM: '  ' })).toEqual([]);
+      expect(loggedMessages()).toEqual([]);
+    });
+
+    it('says a tag was cleaned, without claiming it was skipped', () => {
+      expect(args({ CUSTOM: 'a�' })).toEqual(['-metadata', 'CUSTOM=a']);
+      expect(loggedMessages()).toEqual([
+        'Replacement character found in metadata tag "CUSTOM" for in.wav. Removed invalid character.',
+      ]);
+    });
+
+    it.each(['title', 'CUSTOM'])(
+      'warns that %s was skipped when cleanup empties it',
+      (key) => {
+        expect(args({ [key]: '�' })).toEqual([]);
+        expect(loggedMessages()).toContain(
+          `Metadata tag "${key}" became empty after replacement-character cleanup and was skipped.`
+        );
+      }
+    );
+
+    it.each(['title', 'CUSTOM'])(
+      'keeps a %s that cleans up to "0" without a skipped warning',
+      (key) => {
+        expect(args({ [key]: '0�' })).toEqual(['-metadata', `${key}=0`]);
+        expect(loggedMessages()).toHaveLength(1);
+      }
+    );
+
+    it('prefers the later duplicate that has fewer replacement characters', () => {
+      const { metaDataArgs } = formatMetaDataArgs(
+        asMeta({
+          streams: [{ channels: 2, tags: { title: 'A��' } }],
+          format: { tags: { title: 'B�' } },
+        })
+      );
+      expect(metaDataArgs).toEqual(['-metadata', 'title=B']);
+    });
+
+    it.each(['4/', '/11', 'of 3', '2 of'])(
+      'leaves the half-written number "%s" as it is',
+      (value) => {
+        expect(args({ tracknumber: value })).toEqual([
+          '-metadata',
+          `track=${value}`,
+        ]);
+      }
+    );
+
+    it('accepts a loop value padded with spaces', () => {
+      const { loopStart } = getLoopPoints(
+        asMeta({ format: { tags: { LOOPSTART: ' 42 ' } } })
+      );
+      expect(loopStart).toBe(42);
+    });
+
+    it.each(['x100', '100x', '-5'])('rejects the loop value "%s"', (value) => {
+      const { loopStart } = getLoopPoints(
+        asMeta({ format: { tags: { LOOPSTART: value } } })
+      );
+      expect(loopStart).toBeNaN();
+    });
+  });
 });
