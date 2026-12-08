@@ -91,7 +91,8 @@ describe('createConversionList on a real file system', () => {
 
   it('never targets an input file through a symlinked output folder, even after "o"', async () => {
     const input = touch('in', 'a.ogg');
-    symlinkSync(join(root, 'in'), join(root, 'inlink'));
+    // 'junction' needs no special rights on Windows; other platforms ignore it.
+    symlinkSync(join(root, 'in'), join(root, 'inlink'), 'junction');
     configure(join(root, 'in'), join(root, 'inlink'), ['ogg'], ['ogg']);
     answer(['o'], 'yes');
 
@@ -104,8 +105,8 @@ describe('createConversionList on a real file system', () => {
 
   it('scanExistingFiles terminates on symlink loops', () => {
     touch('loop', 'a.wav');
-    symlinkSync('.', join(root, 'loop', 'l1'));
-    symlinkSync('.', join(root, 'loop', 'l2'));
+    symlinkSync('.', join(root, 'loop', 'l1'), 'junction');
+    symlinkSync('.', join(root, 'loop', 'l2'), 'junction');
 
     const found = scanExistingFiles(join(root, 'loop'));
 

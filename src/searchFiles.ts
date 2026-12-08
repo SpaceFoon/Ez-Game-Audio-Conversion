@@ -69,13 +69,17 @@ const searchFiles = (settings: Settings): Promise<string[]> => {
   // loop can't make us recurse forever.
   const visitedDirs = new Set<string>();
 
+  // Always absolute, so the excluded output folder and the folders walked are
+  // compared in the same form (a relative input path, or one without a drive
+  // letter on Windows, would otherwise never match).
   const canonical = (dir: string): string => {
+    const absolute = resolve(dir);
     try {
-      return realpathSync(dir);
+      return realpathSync(absolute);
     } catch {
-      // If the real path can't be resolved, fall back to the raw path so the
-      // visited-set guard still does something useful.
-      return dir;
+      // If the real path can't be resolved, the absolute path still keeps the
+      // visited-set guard and the output exclusion working.
+      return absolute;
     }
   };
 
@@ -85,7 +89,7 @@ const searchFiles = (settings: Settings): Promise<string[]> => {
   const excludedDir =
     settings.outputFilePath &&
     resolve(settings.outputFilePath) !== resolve(searchPath)
-      ? canonical(resolve(settings.outputFilePath))
+      ? canonical(settings.outputFilePath)
       : null;
 
   // A single unreadable file or folder (permissions, broken symlink, cloud

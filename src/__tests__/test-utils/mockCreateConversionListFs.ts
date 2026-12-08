@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { resolve } from 'path';
 
 /** Default fs mock for createConversionList tests (empty output tree). */
 export const createConversionListFsMock = () => ({
@@ -16,7 +17,8 @@ export function mockExistingFilesInDir(
   fileNames: string[]
 ): void {
   readdirSync.mockImplementation((dir: string) => {
-    if (String(dir) === dirPath) return fileNames;
+    // The code under test builds paths with the platform's separators.
+    if (resolve(String(dir)) === resolve(dirPath)) return fileNames;
     return [];
   });
   statSync.mockImplementation(() => ({
