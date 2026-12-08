@@ -318,6 +318,8 @@ Runs on every push/PR to `dev` or `main`, and manually.
 - Linux: `[self-hosted, Linux, ez-ci]` (the Toshiba). Don't add `ez-ci` to lappy-toppy.
 - Windows: `[self-hosted, Windows, win-build]`, a VM that is normally off. Start it with `fleet-vm start win-build`, stop it afterwards. CI adds the Windows E2E leg only when the repository variable `WINDOWS_CI` is `true` or on a manual run with `windows` ticked. Start the VM before pushing a release tag.
 
+CodeQL has no workflow file: it is GitHub's default setup, set to the labeled runner `ez-ci` (Settings → Code security). Default setup does not run on fork pull requests.
+
 The repository is public, so keep both safeguards: the Actions setting that requires approval for **all outside contributors** (a fork PR can rewrite a workflow, including its guards, so read the diff before approving), and the fork guard on every self-hosted job that a pull request can trigger.
 
 - Linting and formatting
