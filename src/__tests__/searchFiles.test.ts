@@ -30,7 +30,11 @@ jest.unstable_mockModule('chalk', () => ({
 }));
 
 // Dynamic imports after mock declarations
-const { readdirSync: _readdirSync, statSync: _statSync } = await import('fs');
+const {
+  readdirSync: _readdirSync,
+  statSync: _statSync,
+  realpathSync: _realpathSync,
+} = await import('fs');
 const { join } = await import('path');
 const { default: searchFiles, MAX_WALK_DEPTH } =
   await import('../searchFiles.js');
@@ -373,5 +377,37 @@ describe('searchFiles', () => {
     });
 
     expect(result).toEqual([join('/in', 'a.wav')]);
+  });
+
+  it('excludes the output folder for a relative input path when realpath fails', async () => {
+    const tree: Record<string, string[]> = {
+      in: ['a.wav', 'out'],
+      [join('in', 'out')]: ['a.mp3'],
+    };
+    _readdirSync.mockImplementation((dir: string) => tree[String(dir)] ?? []);
+    _statSync.mockImplementation((p: string) => ({
+      isDirectory: () => String(p) in tree,
+      isFile: () => !(String(p) in tree),
+    }));
+    const realpath = _realpathSync as unknown as jest.Mock;
+    realpath.mockImplementation(() => {
+      throw new Error('EPERM');
+    });
+
+    try {
+      const result = await searchFiles({
+        inputFilePath: 'in',
+        outputFilePath: join('in', 'out'),
+        inputFormats: ['wav', 'mp3'],
+        outputFormats: ['mp3'],
+        oggCodec: null,
+        singleFileMode: false,
+        singleFilePath: '',
+      });
+
+      expect(result).toEqual([join('in', 'a.wav')]);
+    } finally {
+      realpath.mockImplementation((p) => p);
+    }
   });
 });
