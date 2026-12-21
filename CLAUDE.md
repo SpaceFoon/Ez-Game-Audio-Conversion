@@ -232,7 +232,7 @@ ffmpeg-bin/
 **Important:**
 - Binaries are NOT committed to git (.gitignored)
 - Each developer/CI runner downloads them once
-- `npm run package` copies the `ffmpeg-bin/` directory into the release
+- `npm run package` copies the README and only the `ffmpeg-bin/` files for the detected target platform into the release
 - Download links: See `ffmpeg-bin/README.md`
 
 **GitHub Actions automatically downloads ffmpeg during release builds**
@@ -254,12 +254,12 @@ All tests run sequentially (`--runInBand`) to prevent file system race condition
 
 CI downloads ffmpeg and runs the full suite including integration tests. See `ci.integration.guard.test.ts`.
 
-**Test count:** 903 tests across 73 test files.
+**Test count:** 903 tests across 75 test files.
 
 **Scripts:**
 - `npm run test:unit` - Fast loop (no ffmpeg integration)
 - `npm run test:integration` - Real ffmpeg/worker tests only
-- `npm run test:pre-release` - Full ladder before tagging (unit → integration → release subset → smoke)
+- `npm run test:pre-release` - Full ladder before tagging (unit → property → integration → smoke; `test:release` is a separate script)
 
 ## TypeScript Configuration
 

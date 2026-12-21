@@ -26,7 +26,7 @@
 
 EZ-Game-Audio-Converter is a fast batch audio converter built for game developers and anyone managing large audio libraries. It focuses on doing the job with minimal setup and minimal friction: point it at your files, choose an output format, and let it run without babysitting.
 
-**v1.8.0 (March 2026)** is a ground-up rewrite; bug and metadata issues from earlier versions are resolved.
+**v1.8.2** is a ground-up rewrite; bug and metadata issues from earlier versions are resolved.
 
 > 🎛️ **Want a GUI version with more options?** Get it at **[ezaudioconverter.com](https://ezaudioconverter.com)**.
 
@@ -294,5 +294,5 @@ To run tests:
 - `npm run test:coverage` - Run tests with coverage report
 - `npm run smoke` - Build/package and run the smoke test
 
-CI downloads ffmpeg and runs the full suite. The `lint-build-unit` job uploads `coverage/lcov.info` and `coverage/coverage-summary.json` as an artifact on every run; the release and portfolio workflows do not upload coverage.
+CI downloads ffmpeg and runs the full suite. The `lint-build-unit` job uploads `coverage/lcov.info` and `coverage/coverage-summary.json` as an artifact on every run except external fork pull requests, where the job is skipped; the release and portfolio workflows do not upload coverage.
 Release steps are documented in [.github/workflows/RELEASE-GUIDE.md](.github/workflows/RELEASE-GUIDE.md).

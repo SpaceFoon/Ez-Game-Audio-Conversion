@@ -20,4 +20,4 @@ Run before tagging a release:
 npm run test:pre-release
 ```
 
-This executes, in order: unit tests, property tests, ffmpeg integration tests, release subset tests, and the packaged smoke test.
+This executes, in order: unit tests, property tests, ffmpeg integration tests and the packaged smoke test (`test:release` is a separate script).

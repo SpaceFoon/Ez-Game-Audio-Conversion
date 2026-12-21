@@ -146,7 +146,7 @@ If GitHub Actions fails, you can build manually:
    npm ci
    # Add ffmpeg to ffmpeg-bin/windows/
    npm run package
-   # Upload release/EZ-Game-Audio-Windows.zip to GitHub Release
+   # Upload release/EZ-Game-Audio-Conversion-v<version>.zip (local name; the release workflow renames it for Windows) to GitHub Release
    ```
 
 2. **On Linux:**
@@ -154,7 +154,7 @@ If GitHub Actions fails, you can build manually:
    npm ci
    # Add ffmpeg to ffmpeg-bin/linux/
    npm run package
-   # Upload release/EZ-Game-Audio-Linux.zip to GitHub Release
+   # Upload release/EZ-Game-Audio-Conversion-v<version>.zip (local name; the release workflow renames it for Linux) to GitHub Release
    ```
 
 3. **On macOS:**
@@ -162,5 +162,5 @@ If GitHub Actions fails, you can build manually:
    npm ci
    # Add ffmpeg to ffmpeg-bin/macos/
    npm run package
-   # Upload release/EZ-Game-Audio-macOS.zip to GitHub Release
+   # Upload release/EZ-Game-Audio-Conversion-v<version>.zip (local name; the release workflow renames it for macOS) to GitHub Release
    ```
