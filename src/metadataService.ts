@@ -727,20 +727,4 @@ export const formatLoopData = (
   return args;
 };
 
-/**
- * ffmpeg args that delete every loop tag found in the source. Needed when the
- * output keeps source metadata (AIFF) but loop data must be dropped ('skip').
- */
-export const clearSourceLoopTagArgs = (
-  metaData: AudioMetadata | null
-): string[] => {
-  const keys = new Set<string>();
-  for (const tags of [getAudioStream(metaData)?.tags, metaData?.format?.tags]) {
-    for (const key of Object.keys(tags || {})) {
-      if (isLoopTagKey(key) && isSafeMetaKey(key)) keys.add(key);
-    }
-  }
-  return [...keys].flatMap((key) => ['-metadata', `${key}=`]);
-};
-
 export { getMetaData };

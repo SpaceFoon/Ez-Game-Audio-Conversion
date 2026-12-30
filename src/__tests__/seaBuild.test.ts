@@ -221,15 +221,6 @@ describeRelease('SEA Build Tests', () => {
       }
       expect(Boolean(checksumPath && existsSync(checksumPath))).toBe(true);
     });
-
-    test('update.json manifest exists', () => {
-      const manifestPath = join(RELEASE_DIR, 'update.json');
-      if (!existsSync(manifestPath)) {
-        console.warn('Skipping: update.json not found (run npm run package)');
-        return;
-      }
-      expect(existsSync(manifestPath)).toBe(true);
-    });
   });
 
   describe('Intermediate file cleanup', () => {
@@ -356,7 +347,7 @@ describeRelease('SEA Build Tests', () => {
       }
     });
 
-    test('ZIP contains context menu scripts', () => {
+    test('ZIP contains context menu scripts only on Windows', () => {
       if (zipContents.length > 0) {
         const hasAddBat = zipContents.some((f) =>
           f.includes('add_context_menu.bat')
@@ -364,8 +355,8 @@ describeRelease('SEA Build Tests', () => {
         const hasRemoveBat = zipContents.some((f) =>
           f.includes('remove_context_menu.bat')
         );
-        expect(hasAddBat).toBe(true);
-        expect(hasRemoveBat).toBe(true);
+        expect(hasAddBat).toBe(isWindows);
+        expect(hasRemoveBat).toBe(isWindows);
       }
     });
   });
@@ -410,28 +401,6 @@ describeRelease('SEA Build Tests', () => {
           .digest('hex');
 
         expect(actualHash).toBe(expectedHash);
-      }
-    });
-  });
-
-  describe('Update manifest', () => {
-    test('update.json has correct structure', () => {
-      const manifestPath = join(RELEASE_DIR, 'update.json');
-
-      if (existsSync(manifestPath)) {
-        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-
-        expect(manifest).toHaveProperty('version');
-        expect(manifest).toHaveProperty('publishedAt');
-        expect(manifest).toHaveProperty('files');
-        expect(Array.isArray(manifest.files)).toBe(true);
-
-        for (const file of manifest.files) {
-          expect(file).toHaveProperty('file');
-          expect(file).toHaveProperty('sha256');
-          expect(typeof file.sha256).toBe('string');
-          expect(file.sha256).toMatch(/^[a-f0-9]{64}$/);
-        }
       }
     });
   });

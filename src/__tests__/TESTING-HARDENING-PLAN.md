@@ -66,13 +66,14 @@ Recorded at hardening start, after B1–B5 fixes and the first completed pure mu
 - Passed Stryker `break` threshold (50%); did not reach `high` threshold (80%)
 - HTML report: `reports/mutation/mutation.html` (gitignored; regenerate with `npm run test:mutation:pure`)
 
-### Current status (after Phases 1–2 work)
+### Current status (test counts 2026-12-30; mutation score 2026-07-01)
 
 | Layer | Status | Command |
 |-------|--------|---------|
-| Unit | **571** passing | `npm run test:unit` |
-| Integration (ffmpeg) | 167 passing | `npm run test:integration` |
-| Property (incl. B1 guard) | 23 passing | `npm run test:property` |
+| Unit | **734** (18 of them need a packaged `release/`) | `npm run test:unit` |
+| Integration (ffmpeg) | 168 passing | `npm run test:integration` |
+| Property (incl. B1 guard) | 25 passing | `npm run test:property` |
+| Fuzz | 9 passing | `npm run test:fuzz` |
 | Pure mutation | **89.80%** (220 killed / 25 survived) | `npm run test:mutation:pure` |
 | CI mutation workflow | Runs `test:mutation:pure` weekly | [.github/workflows/mutation.yml](../../.github/workflows/mutation.yml) |
 | Stryker thresholds | break **80**, high **90** | [stryker.conf.pure.json](../../stryker.conf.pure.json) |
@@ -252,12 +253,13 @@ Update this table after each `test:mutation:pure` run. The `/loop` prompt above 
 
 ### Unit / integration snapshot
 
-| Suite | Count (2026-06-30 start) | Count (current) |
+| Suite | Count (2026-06-30 start) | Count (2026-12-30) |
 |-------|--------------------------|-----------------|
-| Unit | 513 | **571** |
-| Integration | 167 | 167 |
-| Property | 23 | **24** |
-| **Total (excl. mutation dry run)** | **703** | **762** |
+| Unit | 513 | **734** |
+| Integration | 167 | **168** |
+| Property | 23 | **25** |
+| Fuzz | not counted | 9 |
+| **Total (excl. mutation dry run)** | **703** | **936** |
 
 ---
 
@@ -268,7 +270,7 @@ Update this table after each `test:mutation:pure` run. The `/loop` prompt above 
 | [converterManager.ts](../converterManager.ts) | Real `Worker` spawn → 60s timeouts, OOM | [converterFailureModes.test.ts](./converterFailureModes.test.ts), [converterManager.workerRace.audit.test.ts](./converterManager.workerRace.audit.test.ts), [integration/concurrency.integration.test.ts](./integration/concurrency.integration.test.ts) |
 | [utils.ts](../utils.ts) | readline prompts block tests | [utils.test.ts](./utils.test.ts) |
 | [converterWorker.ts](../converterWorker.ts) | ffmpeg child processes | [integration/formatMatrix.integration.test.ts](./integration/formatMatrix.integration.test.ts), [integration/metadataPreservation.test.ts](./integration/metadataPreservation.test.ts) |
-| `createConversionList` CLI loop (lines 145–531) | readline + logger string mutants; covered by unit mocks | [createConversionList.test.ts](./createConversionList.test.ts), [createConversionList.stress.test.ts](./createConversionList.stress.test.ts) |
+| `createConversionList` prompts and CLI loop (lines 100–179, 279–736) | readline + logger string mutants; covered by unit mocks | [createConversionList.test.ts](./createConversionList.test.ts), [createConversionList.stress.test.ts](./createConversionList.stress.test.ts) |
 | `getMetaData` / ffprobe spawn | child process I/O | [metadataService.test.ts](./metadataService.test.ts), integration metadata tests |
 
 ### Stretch goal (Phase 5+, not blocking release)

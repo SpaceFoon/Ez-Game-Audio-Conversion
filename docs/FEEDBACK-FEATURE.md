@@ -254,7 +254,7 @@ Additional guards:
 
 ### `finalize.ts` change
 
-After line ~61 (`Log files are in: …`), call feedback helper when enabled, then existing `promptToContinue()`.
+After line ~67 (`Log files are in: …`), call feedback helper when enabled, then existing `promptToContinue()`.
 
 ### Version helper
 

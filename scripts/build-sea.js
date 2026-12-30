@@ -20,30 +20,6 @@ const SEA_CONFIG_PATH = 'sea-config.json';
 const SEA_BLOB_PATH = join(RELEASE_DIR, 'sea-prep.blob');
 const OUTPUT_EXE = join(RELEASE_DIR, isWindows ? `${APP_NAME}.exe` : APP_NAME);
 
-function tryApplyWindowsIcon() {
-  if (!isWindows) return;
-  if (process.env.POST_SEA_SKIP_ICON === '1') {
-    console.log('[SEA] Skipping icon injection (POST_SEA_SKIP_ICON=1)');
-    return;
-  }
-
-  const iconScript = join('src', 'ico', 'icon.js');
-  if (!existsSync(iconScript)) {
-    console.warn('[SEA] Icon script not found; skipping icon injection');
-    return;
-  }
-
-  console.log('[SEA] Applying Windows icon + version metadata...');
-  try {
-    execSync(`node "${iconScript}" "${OUTPUT_EXE}"`, { stdio: 'inherit' });
-  } catch (error) {
-    console.warn(
-      '[SEA] Warning: icon injection failed (continuing):',
-      error.message
-    );
-  }
-}
-
 console.log('[SEA] Building Single Executable Application...\n');
 
 // Step 1: Ensure release directory exists
@@ -153,8 +129,7 @@ try {
   process.exit(1);
 }
 
-// Step 5.5: Inject custom icon/version info (best-effort)
-tryApplyWindowsIcon();
+// The Windows icon and version info are applied by post-sea.js when packaging.
 
 // Step 6: Cleanup temporary files
 console.log('[SEA] Cleaning up temporary files...');

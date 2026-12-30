@@ -221,6 +221,9 @@ function cleanupIntermediateArtifacts() {
   // Clean up any leftover folders from old builds
   safeRemove(join(releaseDir, 'EZ-Game-Audio-Conversion'));
 
+  // Older builds wrote an update manifest that nothing reads.
+  safeRemove(join(releaseDir, 'update.json'));
+
   // Clean up loose artifacts that should live only inside archives.
   safeRemove(join(releaseDir, 'dist'));
   safeRemove(join(releaseDir, 'ffmpeg-bin'));
@@ -288,60 +291,12 @@ function generateChecksum(filePath) {
   }
 }
 
-function computeSha256(filePath) {
-  if (!existsSync(filePath)) {
-    console.warn(
-      `[post-sea] Cannot compute SHA256; file not found: ${filePath}`
-    );
-    return '';
-  }
-  try {
-    const fileBuffer = readFileSync(filePath);
-    return createHash('sha256').update(fileBuffer).digest('hex');
-  } catch (error) {
-    console.warn(
-      `[post-sea] Unable to compute SHA256 for ${filePath}:`,
-      error instanceof Error ? error.message : String(error)
-    );
-    return '';
-  }
-}
-
-function writeUpdateManifest(artifacts) {
-  const version = getPackageVersion();
-  const publishedAt = new Date().toISOString();
-  const files = artifacts
-    .filter((filePath) => /\.(zip|7z)$/i.test(filePath))
-    .map((filePath) => {
-      const fileName = basename(filePath);
-      const sha256 = computeSha256(filePath);
-      return {
-        file: fileName,
-        sha256,
-      };
-    })
-    .filter((entry) => entry.sha256 !== ''); // Exclude files with failed SHA256 computation
-
-  if (files.length === 0) return;
-
-  const manifest = {
-    version,
-    publishedAt,
-    files,
-  };
-
-  const manifestPath = join(releaseDir, 'update.json');
-  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-  artifactPaths.push(manifestPath);
-}
-
 console.log('\n[post-sea] Preparing release artifacts...');
 ensureFile(
   builtExePath,
   'SEA executable not found. Run npm run build:sea first.'
 );
 const artifactPaths = [];
-const manifestArtifactPaths = [];
 
 try {
   // Apply Windows icon/version metadata before copying into stage.
@@ -390,11 +345,13 @@ try {
     console.warn('[post-sea] Warning: ffmpeg-bin directory not found.');
   }
 
-  // Copy Windows helper scripts to stage root
-  const helperScripts = [
-    'src/windows-functions/add_context_menu.bat',
-    'src/windows-functions/remove_context_menu.bat',
-  ];
+  // Copy the Explorer context-menu scripts to stage root (Windows only)
+  const helperScripts = isTargetWindows
+    ? [
+        'src/windows-functions/add_context_menu.bat',
+        'src/windows-functions/remove_context_menu.bat',
+      ]
+    : [];
   helperScripts.forEach((relativePath) => {
     const source = join(rootDir, relativePath);
     if (existsSync(source)) {
@@ -475,6 +432,9 @@ try {
 
   // Copy existing docs/readmes if present
   const legacyDocsDir = join(rootDir, 'docs', 'readmes');
+  const howToStartFile = isTargetWindows
+    ? 'How-to-start.txt'
+    : 'How-to-start-linux-macos.txt';
   if (existsSync(legacyDocsDir)) {
     // Do not overwrite the freshly generated README.html/README.pdf.
     // The legacy versions can contain stale asset paths.
@@ -482,11 +442,21 @@ try {
     for (const entry of entries) {
       if (!entry.isFile()) continue;
       if (/^README\.(html|pdf)$/i.test(entry.name)) continue;
-      // Place How-to-start.txt at the archive root for easy first-run discovery.
-      const dest = /^how-to-start\.txt$/i.test(entry.name)
-        ? join(stageDir, entry.name)
-        : join(readmesDir, entry.name);
-      copyFileSync(join(legacyDocsDir, entry.name), dest);
+      // Place the target platform's How-to-start.txt at the archive root for
+      // easy first-run discovery.
+      if (/^how-to-start/i.test(entry.name)) {
+        if (entry.name === howToStartFile) {
+          copyFileSync(
+            join(legacyDocsDir, entry.name),
+            join(stageDir, 'How-to-start.txt')
+          );
+        }
+        continue;
+      }
+      copyFileSync(
+        join(legacyDocsDir, entry.name),
+        join(readmesDir, entry.name)
+      );
     }
   }
 
@@ -567,7 +537,6 @@ try {
   }
 
   artifactPaths.push(zipPath);
-  manifestArtifactPaths.push(zipPath);
   const zipChecksum = generateChecksum(zipPath);
   if (zipChecksum) {
     artifactPaths.push(zipChecksum);
@@ -633,7 +602,6 @@ try {
       renameSync(tempSeven, sevenPath);
 
       artifactPaths.push(sevenPath);
-      manifestArtifactPaths.push(sevenPath);
       const sevenChecksum = generateChecksum(sevenPath);
       if (sevenChecksum) {
         artifactPaths.push(sevenChecksum);
@@ -659,7 +627,6 @@ try {
     }
   }
 
-  writeUpdateManifest(manifestArtifactPaths);
   console.log('\n[post-sea] Release artifacts ready:');
   artifactPaths.forEach((artifact) => console.log(`  - ${artifact}`));
   console.log(

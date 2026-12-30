@@ -35,7 +35,7 @@ EZ-Game-Audio-Converter is a fast batch audio converter built for game developer
 - 💻 **User-Friendly Interface:** Designed with simplicity as the main goal.
 - 🔄 **Unattended Batch Jobs:** Recursively scans folders and handles filename conflicts automatically with overwrite, rename, or skip behavior.
 - 🚀 **Multi-threading:** Uses up to all available CPU cores.
-- 🎵 **Automatic Bitrate and Codec Selection:** Chooses the output codec and a sensible variable bit rate target automatically, aiming for a strong balance between sound quality and file size.
+- 🎵 **Automatic Bitrate and Codec Selection:** Chooses the output codec and bit rate automatically (variable for MP3 and OGG, 256 kbps for M4A, lossless for WAV, AIFF and FLAC), aiming for a strong balance between sound quality and file size.
 - 🤖 **Smart File Handling:** Prevents the same output filename from being queued more than once.
 - 📁 **Comprehensive Format Support:** Converts between WAV, MP3, OGG, FLAC, AIFF, and M4A AAC.
 - 📝 **Metadata Support:** Preserves standard tags automatically, including title, artist, album, track and disc data, ReplayGain, many iTunes and podcast fields, and other safe metadata when supported by the target format. Embedded cover art (album art) is not kept.
@@ -74,7 +74,7 @@ The one exception is **cover art**: embedded album art is dropped from every out
 
 4. **Conflict Resolution:** Resolve conflicts for conflicting output files:
 
-   - `O`: Overwrite file with the same name. File will not overwrite itself but will skip instead.
+   - `O`: Overwrite the existing file. An input file is never overwritten: that output is renamed (`name-copy(1).ext`) instead.
    - `R`: Rename the file.
    - `S`: Skip the conversion for this file.
    - Adding `a` to your selection will apply it to all subsequent files.
@@ -275,12 +275,14 @@ All tests are organized in the `src/__tests__/` directory with the following str
 ```
 src/__tests__/
 ├── integration/                  # Real ffmpeg/worker integration tests
+├── fuzz/                         # Deterministic fuzz tests (npm run test:fuzz)
+├── property/                     # fast-check property tests (npm run test:property)
+├── mutation/                     # Tests that harden the Stryker mutation score
 ├── test-utils/                   # Reusable test utilities
 ├── test-assets/                  # Generated test assets (gitignored output)
 ├── KNOWN_TEST_FINDINGS.md        # Audit-documented production gaps
 ├── ci.integration.guard.test.ts # Fails CI if ffmpeg/worker deps missing
 ├── *.audit.test.ts               # Characterization tests for known gaps
-├── *Fuzz.test.ts                 # Deterministic fuzz/property-style tests
 └── *.test.ts                     # Unit and hybrid tests
 ```
 
