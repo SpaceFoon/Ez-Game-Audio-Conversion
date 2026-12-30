@@ -3,15 +3,13 @@ name: CI
 on:
   push:
     branches: [dev, main]
-  pull_request:
-    branches: [dev, main]
 
 permissions:
   contents: read
 
 jobs:
   lint-build-unit:
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","Linux"]') }}
+    runs-on: ${{ fromJSON('["self-hosted","Linux"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,7 +58,7 @@ jobs:
 
   e2e-real-ffmpeg:
     name: E2E (${{ matrix.platform }})
-    runs-on: ${{ matrix.os != 'ubuntu-latest' && matrix.os || github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","Linux"]') }}
+    runs-on: ${{ matrix.os != 'ubuntu-latest' && matrix.os || fromJSON('["self-hosted","Linux"]') }}
     strategy:
       fail-fast: false
       matrix:
