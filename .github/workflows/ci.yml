@@ -3,8 +3,6 @@ name: CI
 on:
   push:
     branches: [dev, main]
-  pull_request:
-    branches: [dev, main]
   workflow_dispatch:
     inputs:
       windows:
@@ -17,8 +15,6 @@ permissions:
 
 jobs:
   lint-build-unit:
-    # Never run a fork's code on our own machines.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, ez-ci]
     steps:
       - name: Checkout
@@ -68,7 +64,6 @@ jobs:
 
   e2e-real-ffmpeg:
     name: E2E (${{ matrix.platform }})
-    # Linux and Windows run on our own machines, so a fork PR only gets macOS.
     # The Windows runner is a VM that is normally off: its leg is added only when
     # the repository variable WINDOWS_CI is "true" or a manual run asks for it.
     # Without that, the job would queue for a day and then fail.
@@ -82,7 +77,6 @@ jobs:
       matrix:
         platform: >-
           ${{ fromJSON(
-            github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && '["macos"]' ||
             (vars.WINDOWS_CI == 'true' || inputs.windows) && '["linux", "macos", "windows"]' ||
             '["linux", "macos"]') }}
 
