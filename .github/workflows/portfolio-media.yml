@@ -15,14 +15,6 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
-  pull_request:
-    paths:
-      - 'src/**'
-      - 'scripts/portfolio-media/**'
-      - '.github/workflows/portfolio-media.yml'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig.json'
   workflow_dispatch:
 
 permissions:
@@ -34,7 +26,6 @@ jobs:
   capture:
     # Never run pull requests from forks on the self-hosted runner: they would
     # execute their own code there and produce the published artifact.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux]
     timeout-minutes: 20
     steps:
