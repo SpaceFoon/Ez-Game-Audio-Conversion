@@ -9,7 +9,6 @@ import {
   formatMetaDataArgs,
   convertLoopPoints,
   formatLoopData,
-  clearSourceLoopTagArgs,
 } from './metadataService.js';
 import { getAudioStream } from './audioStream.js';
 import { platformSlug, getErrorMessage, findBinary } from './utils.js';
@@ -69,16 +68,16 @@ const VORBIS_LAYOUT_FOR_CHANNELS = [
 ];
 
 /**
- * Layout to remix to before Vorbis encoding, or null when the source layout
- * is already a Vorbis one (or unknown, so there's nothing to remap).
- */
-/**
  * False for layouts with no speaker positions: missing, "unknown", or
  * ffmpeg's "6 channels" style.
  */
 export const hasNamedLayout = (layout: string | undefined): boolean =>
   !!layout && layout !== 'unknown' && !/channels?$/.test(layout);
 
+/**
+ * Layout to remix to before Vorbis encoding, or null when the source layout
+ * is already a Vorbis one (or unknown, so there's nothing to remap).
+ */
 export const vorbisRemixLayout = (
   stream: { channels?: number; channel_layout?: string } | undefined
 ): string | null => {
@@ -284,7 +283,6 @@ const converterWorker = async ({
       codec: 'aac',
       // Use simpler options for M4A to avoid errors
       additionalOptions: ['-b:a', '256k'], // Fixed bitrate is more reliable
-      preserveMetadata: false, // Try without preserving metadata first
     },
     aiff: {
       codec: 'pcm_s16le',
@@ -299,7 +297,6 @@ const converterWorker = async ({
   type FormatConfig = {
     codec: string;
     additionalOptions?: string[];
-    preserveMetadata?: boolean;
   };
 
   const getFormatConfig = (
@@ -330,11 +327,10 @@ const converterWorker = async ({
     return cfg;
   };
 
-  const {
-    codec,
-    additionalOptions = [],
-    preserveMetadata = false,
-  } = getFormatConfig(outputFormat, oggCodec);
+  const { codec, additionalOptions = [] } = getFormatConfig(
+    outputFormat,
+    oggCodec
+  );
 
   // Build the command arguments array
   // -xerror: stop at the first decode error, so a corrupt or truncated input
@@ -350,10 +346,8 @@ const converterWorker = async ({
     inputFile,
   ];
 
-  // Only use -map_metadata -1 if we don't need to preserve original metadata
-  if (!preserveMetadata) {
-    ffmpegArgs.push('-map_metadata', '-1');
-  }
+  // Drop the source tags for every format; the wanted ones are re-added below.
+  ffmpegArgs.push('-map_metadata', '-1');
   // '-c:a' means copy audio streams only.
   // Add codec
   ffmpegArgs.push('-c:a', codec);
@@ -381,17 +375,9 @@ const converterWorker = async ({
   // Add basic options
   ffmpegArgs.push('-vn', '-y');
 
-  // Add metadata args only when metadata is being rebuilt.
-  // For preserveMetadata formats (AIFF), ffmpeg keeps source metadata;
-  // re-applying all tags can create duplicate/conflicting entries.
-  if (!preserveMetadata && metaDataArgs && metaDataArgs.length) {
+  // Add the rebuilt metadata tags
+  if (metaDataArgs && metaDataArgs.length) {
     ffmpegArgs.push(...metaDataArgs);
-  }
-
-  // Formats that keep source metadata would otherwise carry the original loop
-  // tags through even when loop data is meant to be dropped.
-  if (preserveMetadata && loopDataMode === 'skip') {
-    ffmpegArgs.push(...clearSourceLoopTagArgs(metadata));
   }
 
   // Add loop metadata args

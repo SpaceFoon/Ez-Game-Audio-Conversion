@@ -1,5 +1,12 @@
 import { jest } from '@jest/globals';
-import { convertLoopPoints } from '../metadataService.ts';
+
+// Invalid loop tags are logged to CSV; keep that out of the repo folder.
+const actualUtils = await import('../utils.js');
+jest.unstable_mockModule('../utils.js', () => ({
+  ...actualUtils,
+  addToLog: jest.fn(async () => true),
+}));
+const { convertLoopPoints } = await import('../metadataService.js');
 
 // Minimal fake metadata builder
 const makeMeta = (

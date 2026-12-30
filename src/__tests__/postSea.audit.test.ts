@@ -93,8 +93,11 @@ jest.unstable_mockModule('fs', () => ({
       }
       if (normalized.endsWith('/docs/readmes')) {
         return options?.withFileTypes
-          ? [makeFile('How-to-start.txt')]
-          : ['How-to-start.txt'];
+          ? [
+              makeFile('How-to-start.txt'),
+              makeFile('How-to-start-linux-macos.txt'),
+            ]
+          : ['How-to-start.txt', 'How-to-start-linux-macos.txt'];
       }
       if (normalized.endsWith('/release')) {
         return options?.withFileTypes ? [] : ['EZ-Game-Audio'];
@@ -155,22 +158,15 @@ describe('post-sea audit characterization', () => {
     ).toBe(true);
   });
 
-  it('proves non-windows packaging still copies windows helper scripts into the stage root', async () => {
+  it('leaves windows-only files out of non-windows packages', async () => {
     await import('../../scripts/post-sea.js');
 
-    expect(
-      copiedSources.some((source) =>
-        String(source)
-          .replace(/\\/g, '/')
-          .endsWith('/src/windows-functions/add_context_menu.bat')
-      )
-    ).toBe(true);
-    expect(
-      copiedSources.some((source) =>
-        String(source)
-          .replace(/\\/g, '/')
-          .endsWith('/src/windows-functions/remove_context_menu.bat')
-      )
-    ).toBe(true);
+    const names = copiedSources.map((source) =>
+      String(source).replace(/\\/g, '/').split('/').pop()
+    );
+    expect(names).not.toContain('add_context_menu.bat');
+    expect(names).not.toContain('remove_context_menu.bat');
+    expect(names).not.toContain('How-to-start.txt');
+    expect(names).toContain('How-to-start-linux-macos.txt');
   });
 });

@@ -36,7 +36,6 @@ jest.unstable_mockModule('../utils.js', () => ({
 }));
 
 jest.unstable_mockModule('../metadataService.js', () => ({
-  clearSourceLoopTagArgs: jest.fn(() => []),
   getMetaData: jest.fn().mockResolvedValue({
     streams: [
       {

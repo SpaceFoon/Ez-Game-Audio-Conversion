@@ -59,33 +59,27 @@ This will build all platforms. It won't create a GitHub Release unless you set t
 
 Each platform creates a separate release archive:
 
-### Windows (`EZ-Game-Audio-Windows.zip` + `.7z`)
-- `EZ-Game-Audio.exe` - Single executable application
-- `ffmpeg.exe` - Audio conversion binary
-- `ffprobe.exe` - Metadata extraction binary
-- `README.html` - Documentation (HTML)
-- `README.pdf` - Documentation (PDF, if `wkhtmltopdf` is available on the runner)
-- `LICENSE` - License file
+- Windows: `EZ-Game-Audio-Windows.zip` (+ `.7z` when 7-Zip is installed on the runner)
+- Linux: `EZ-Game-Audio-Linux.zip`
+- macOS: `EZ-Game-Audio-macOS.zip`
+
+Every archive contains:
+
+- `EZ-Game-Audio` (`.exe` on Windows) - Single executable application
+- `dist/converterWorker.cjs` - Conversion worker (required by the app)
+- `ffmpeg-bin/<platform>/ffmpeg` and `ffprobe` (`.exe` on Windows) - Conversion and metadata binaries
+- `ffmpeg-bin/README.md` - Where the ffmpeg binaries come from
+- `How-to-start.txt` - First-run steps for that platform
+- `readmes/README.html` - Documentation (HTML), with its images in `readmes/media/`
+- `readmes/README.pdf` - Documentation (PDF, if `wkhtmltopdf` is available on the runner)
+- `readmes/LICENSE` - License file
+
+Windows archives also contain:
+
 - `add_context_menu.bat` - Windows context menu integration
 - `remove_context_menu.bat` - Uninstall context menu
 
 Note: For Windows builds, the packaged `.exe` icon + version metadata is applied automatically during `npm run package`. To disable this (rare), set `POST_SEA_SKIP_ICON=1`.
-
-### Linux (`EZ-Game-Audio-Linux.zip`)
-- `EZ-Game-Audio` - Single executable application
-- `ffmpeg` - Audio conversion binary
-- `ffprobe` - Metadata extraction binary
-- `README.html` - Documentation (HTML)
-- `README.pdf` - Documentation (PDF, if `wkhtmltopdf` is available on the runner)
-- `LICENSE` - License file
-
-### macOS (`EZ-Game-Audio-macOS.zip`)
-- `EZ-Game-Audio` - Single executable application
-- `ffmpeg` - Audio conversion binary
-- `ffprobe` - Metadata extraction binary
-- `README.html` - Documentation (HTML)
-- `README.pdf` - Documentation (PDF, if `wkhtmltopdf` is available on the runner)
-- `LICENSE` - License file
 
 ## Versioning
 
@@ -132,10 +126,11 @@ npm ci
 # Build
 npm run package
 
-# Test the executable
-./release/EZ-Game-Audio.exe  # Windows
-./release/EZ-Game-Audio      # Linux/macOS
+# Test the packaged archive
+npm run test:smoke
 ```
+
+To try it by hand, unzip `release/EZ-Game-Audio-Conversion-v<version>.zip` and run `EZ-Game-Audio` (`.exe` on Windows) from the extracted folder. The loose executable is removed from `release/` after packaging.
 
 ## Manual Release (Fallback)
 

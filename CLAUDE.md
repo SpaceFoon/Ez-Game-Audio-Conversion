@@ -41,8 +41,8 @@ npm run clean            # Remove dist/ and release/ folders
 1. Runs SEA build
 2. Generates HTML/PDF documentation from README
 3. Copies ffmpeg binaries from `ffmpeg-bin/{platform}/`
-4. Copies helper scripts (Windows .bat files)
-5. Creates ZIP and 7z archives
+4. Copies `How-to-start.txt` for the target platform, plus the context-menu `.bat` files on Windows
+5. Creates a ZIP archive (plus a 7z on Windows when 7-Zip is installed)
 6. Cleans up temporary files
 
 **Icon/Metadata (Optional):**
@@ -62,10 +62,10 @@ npm run test:coverage    # Generate coverage report
 npm run smoke            # Package and run smoke tests
 
 # Run single test file:
-npx jest src/__tests__/app.test.ts
+NODE_OPTIONS=--experimental-vm-modules npx jest src/__tests__/app.test.ts
 
 # Run single test by name:
-npx jest -t "test name pattern"
+NODE_OPTIONS=--experimental-vm-modules npx jest -t "test name pattern"
 ```
 
 ### Portfolio Screenshot
@@ -98,15 +98,15 @@ The application uses a sequential promise chain in `src/app.ts`:
 getUserInput → searchFiles → createConversionList → convertFiles → finalize
 ```
 
-Each function passes a `Settings` object through the chain, modifying it with results.
+Each step's result feeds the next (settings → file list → conversion list → results). Later steps read the shared `settings` object exported by `utils.ts`.
 
 ### Worker Thread Pool Pattern
 
 The conversion process (`src/converterManager.ts`) uses Node.js worker threads:
 
 - Pool size = `Math.min(cpuCount, queue.length)` (never starts more workers than jobs)
-- Workers pull jobs from a shared queue using `.pop()`
-- Each worker spawns ffmpeg processes for individual conversions
+- That many async loops pull jobs from a shared queue using `.pop()`
+- Each job starts a fresh worker thread that probes and converts one file, then exits (workers are not reused)
 - Parent thread collects results and aggregates success/failure counts
 
 **Critical Detail**: Binary and worker path resolution is centralised in `src/utils.ts` via `findBinary()`. The ESM/CJS `__dirname` detection is computed once there, and all modules call:
@@ -124,10 +124,10 @@ const workerPath = findBinary(`converterWorker.${workerExt}`, ['dist']);
 2. **getUserInput.ts** - Interactive CLI prompts for input/output paths and formats
 3. **searchFiles.ts** - Recursive file system search for audio files
 4. **createConversionList.ts** - Builds conversion jobs with conflict resolution (overwrite/rename/skip)
-5. **converterManager.ts** - Spawns and manages worker thread pool, fatal ffmpeg error detection (disk space, etc.)
+5. **converterManager.ts** - Spawns and manages worker thread pool, fatal ffmpeg error detection (full disk only; other errors fail just that file)
 6. **converterWorker.ts** - Worker thread that executes ffmpeg commands and extracts metadata
 7. **metadataService.ts** - Handles metadata extraction, loop point conversion, and formatting
-8. **exitProgramError.ts** - Custom error class for silent program exit (caught by app.ts top-level handler)
+8. **exitProgramError.ts** - `ExitProgramError` (abandon this batch and restart at the input prompt), `UserQuitError` (q/quit) and `InputClosedError` (stdin ended); all handled in `runApp`
 9. **utils.ts** - Runtime detection (`isPackagedRuntime`, `isSeaRuntime`, `platformSlug`, `runtimeBaseDir`), `findBinary()` for locating bundled executables/workers, `getErrorMessage()`, CSV logging, file-busy checks, readline interface
 10. **finalize.ts** - Results display, CSV summary output, and auto-restart functionality
 
@@ -148,10 +148,11 @@ This is initialized once at startup in `src/app.ts`.
 
 ### Loop Point Sample Rate Conversion
 
-When converting to Opus format, loop points must be adjusted for sample rate changes:
+Loop points are sample positions, so they must be adjusted whenever the sample rate changes (`outputSampleRateFor` and `convertLoopPoints` in `src/metadataService.ts`):
 
-- Opus only supports specific sample rates: 8k, 12k, 16k, 24k, 48k
-- The converter automatically adjusts `LOOPSTART` and `LOOPLENGTH` values based on the ratio between original and target sample rates
+- Opus is always encoded at 48 kHz
+- MP3 and M4A keep the source rate if the encoder supports it, else use the next supported rate up (or the maximum)
+- The converter automatically adjusts `LOOPSTART` and `LOOPLENGTH` values by the ratio of output to input sample rate
 - This preserves timing accuracy when loop-enabled audio changes sample rates
 
 **Limitation**: By default loop points are written to OGG, FLAC, MP3, and AIFF only. They can be read from all formats (including the WAV `smpl` chunk). When an input has loop tags, `createConversionList` asks how to handle them (`settings.loopDataMode`): keep (default), `skip`, or `force` — which writes a `smpl` loop chunk to WAV outputs (`src/wavLoops.ts`) and keeps tags in M4A via `-movflags use_metadata_tags`.
@@ -166,7 +167,7 @@ When converting to Opus format, loop points must be adjusted for sample rate cha
 - ReplayGain tags
 - Loop points (LOOPSTART/LOOPLENGTH)
 
-String sanitization prevents command injection vulnerabilities.
+Values reach ffmpeg as separate arguments with no shell, so they can't inject commands. Tag keys are filtered by `isSafeMetaKey`; values have NUL and U+FFFD stripped and line breaks normalised.
 
 ### Child Process Security
 
@@ -192,7 +193,7 @@ This is handled in `src/createConversionList.ts`.
 
 ### CSV Logging
 
-Success logs go to `logs.csv`, errors go to `error.csv`. If files are busy, the logger automatically increments filenames: `logs(1).csv`, `logs(2).csv`, etc.
+Every result gets a row in `logs.csv`; errors also get a row in `error.csv`. If a file already exists, the run writes to a new one: `logs(1).csv`, `logs(2).csv`, etc. If a log file is locked, the app asks the user to close it.
 
 Logs include: timestamp, exit code, input path, output path, error messages.
 
@@ -254,7 +255,7 @@ All tests run sequentially (`--runInBand`) to prevent file system race condition
 
 CI downloads ffmpeg and runs the full suite including integration tests. See `ci.integration.guard.test.ts`.
 
-**Test count:** 903 tests across 75 test files.
+**Test count:** 936 tests across 75 test files.
 
 **Scripts:**
 - `npm run test:unit` - Fast loop (no ffmpeg integration)
@@ -324,7 +325,7 @@ The repository is public, so keep both safeguards: the Actions setting that requ
 
 - Linting and formatting
 - TypeScript compilation
-- Tests with coverage (903 tests; ffmpeg installed in CI)
+- Unit tests with coverage, then property, fuzz and real-ffmpeg E2E tests (936 tests in all)
 - Build verification
 
 ### Creating a Release

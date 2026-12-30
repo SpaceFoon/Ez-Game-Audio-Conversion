@@ -168,5 +168,6 @@ log**
 error**
 # Local test output and captures
 /test-results/
+/jest-results.json
 # Portfolio screenshot output (scripts/portfolio-media)
 /portfolio-media/

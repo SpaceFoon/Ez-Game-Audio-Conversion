@@ -1,0 +1,11 @@
+1. Extract the entire folder from the Zip. It cannot run from inside the zip.
+2. Open a terminal in the extracted folder and run: ./EZ-Game-Audio
+
+- macOS: the app isn't notarized, so Gatekeeper may block it the first time. Run this once:
+  xattr -dr com.apple.quarantine <extracted-folder>
+- Keep the ffmpeg-bin and dist folders next to EZ-Game-Audio. It needs both.
+
+Your comments and likes are appreciated for support!
+https://spacefoon.itch.io/ez-game-audio-format-conversion
+
+Want a GUI version with more options? https://ezaudioconverter.com

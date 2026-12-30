@@ -52,6 +52,15 @@ jest.unstable_mockModule('dotenv', () => ({
   config: jest.fn(),
 }));
 
+// These tests mock the whole pipeline, so they must not depend on real ffmpeg
+// binaries being in ffmpeg-bin/.
+const findBinaryMock = jest.fn<(name: string) => string | null>();
+const actualUtils = await import('../utils.js');
+jest.unstable_mockModule('../utils.js', () => ({
+  ...actualUtils,
+  findBinary: findBinaryMock,
+}));
+
 // Dynamic imports after mock declarations
 const { default: getUserInput } = await import('../getUserInput.js');
 const { default: searchFiles } = await import('../searchFiles.js');
@@ -71,6 +80,7 @@ describe('app.js', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     originalEnv = globalThis.env;
+    findBinaryMock.mockImplementation((name) => `/mock/${name}`);
 
     // Default mock implementations - cast through unknown to avoid strict type checking
     (getUserInput as unknown as Mock<() => Promise<object>>).mockResolvedValue(
@@ -109,6 +119,20 @@ describe('app.js', () => {
     expect(createConversionList).toHaveBeenCalled();
     expect(convertFiles).toHaveBeenCalled();
     expect(finalize).toHaveBeenCalled();
+  });
+
+  it('stops before asking anything when ffmpeg is missing', async () => {
+    const previousExitCode = process.exitCode;
+    findBinaryMock.mockReturnValue(null);
+
+    await runApp();
+
+    expect(getUserInput).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('ffmpeg and ffprobe not found')
+    );
+    expect(process.exitCode).toBe(1);
+    process.exitCode = previousExitCode;
   });
 
   it('continues after ExitProgramError and stops when finalize returns false', async () => {
